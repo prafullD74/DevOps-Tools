@@ -217,6 +217,46 @@ Here is the line-by-line breakdown of what each block does:
         3. `data.azurerm_client_config.current.subscription_id` — Your active Azure Subscription ID.
     - Why it is always paired with Key Vault: An Azure Key Vault requires a tenant_id to be created, and it requires your object_id in its access_policy (or RBAC role) so that you actually have permission to add or read secrets inside the vault you just created.
 
+## 6. Azure Web App (App Service)
+
+An Azure Web App requires two resources: an App Service Plan (which controls billing) and the Web App itself.
+
+- [azurerm_service_plan](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/service_plan)
+- [azurerm_linux_web_app](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/linux_web_app)
+- [azurerm_windows_web_app](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/windows_web_app)
+- [Create an App Service app by using a Terraform template](https://learn.microsoft.com/en-us/azure/app-service/provision-resource-terraform?tabs=linux)
+- System-Assigned Managed Identity (`identity { type = "SystemAssigned" }`):
+  - **Interview Scenario**: "How does your Web App securely connect to Azure Key Vault or PostgreSQL without storing passwords or connection strings in app_settings?" -> Using a Managed Identity + RBAC.
+- Custom Tags & Outputs: Output default_hostname (prefixed with `https://`) so Terraform prints your live `*.azurewebsites.net` URL right after apply.
+- azurerm_linux_web_app exports an attribute called `.default_hostname` (which returns `<your-app-name>.azurewebsites.net` without `https://`). So prepend https:// via String Interpolation: `"https://${azurerm_linux_web_app.<your_local_name>.default_hostname}"`
+  
+  ```hcl
+   output "domainadd" {
+   value = "https://${azurerm_linux_web_app.lnxweb.default_hostname}"
+   }
+   ```
+
+### [site_config]
+
+>`site_config` block controls the runtime environment, security protocols, and startup behavior of your web app.
+
+1. `application_stack` (Nested Block — Required to run code)
+   - Specify the exact language runtime your app uses (e.g., node_version = "24-lts", python_version = "3.12", or dotnet_version = "8.0").
+   - **Interview Question**: "How do you deploy a containerized app vs. a code-based app in App Service?"
+     - **Answer**: Inside `application_stack`, you either define a language version (`node_version`) or container registry details (`docker_image_name` + `docker_registry_url`).
+2. `always_on`
+   - Set `always_on = false` if you are using the Free (F1) or Shared (D1) tier.
+   - **Interview Trap**: By default, App Service unloads idle web apps after 20 minutes of inactivity, causing a "cold start" delay on the next request. In production (B1 Basic tier and above), you `set always_on = true` to keep the app warm. However, if you `set always_on = true` on an F1 Free plan, Terraform apply will fail because Azure does not allow `always_on` on Free/Shared tiers.
+3. `minimum_tls_version` (Security & Compliance)
+   - Should be `"1.2"` (or `"1.3"`).
+   - **Interview Question**: "How do you harden an Azure Web App for security?"
+     - **Answer**: Enforce `minimum_tls_version = "1.2"` inside site_config, pair it with `https_only = true` at the top level of `azurerm_linux_web_app`, and disable FTPS (`ftps_state = "Disabled"`).
+4. `health_check_path` (High Availability & Auto-Healing)
+   - Should be `"/health"` (or `"/"` for a basic test).
+   - **Interview Scenario**: "How does App Service know if one of your scaled-out instances is unhealthy and stop routing traffic to it?"
+     - **Answer**: Setting health_check_path tells Azure to ping that endpoint every minute. If an instance returns non-200 status codes repeatedly, Azure removes it from the load balancer rotation and replaces it.
+5. `app_command_line` (Optional Startup Script)
+   - What to put: Leave omitted unless your app needs a custom startup command (e.g., `gunicorn --bind=0.0.0.0 --timeout 600 app:app` for Python or `pm2 serve` for Node).
 
 
 
