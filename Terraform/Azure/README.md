@@ -61,15 +61,15 @@ All hands-on Terraform configurations, modules, and labs created during this lea
 * **Core Resources:**
   * [ResourceGroup](./ResourceGroup) | [VNet](./VNet) | [Linuxcompute](./Linuxcompute) | [Windowscompute](./Windowscompute) | [KeyVault](./KeyVault)
 * **Storage Account Labs:**
-  * [StorageAccount](https://github.com) | [SA-with-Container](https://github.com) | [SA-with-BFQT](https://github.com) | [SA-Static-Website](https://github.com)
+  * [StorageAccount](./StorageAccount) | [SA-with-Container](./SA-with-Container) | [SA-with-BFQT](./SA-with-BFQT) | [SA-Static-Website](./SA-Static-Website)
 * **PaaS & AI Services:**
-  * [Azure-Web-App-(App-Service)](https://github.com) | [Azure-Static-Web-App](https://github.com) | [Azure-Function-App](https://github.com) | [Azure-DB-for-PostgreSQL(Flexible-Server)](https://github.com) | [Azure AI Document Intelligence (Cognitive Services)](https://github.com)
+  * [Azure-Web-App-(App-Service)](./Azure-Web-App-%28App-Service%29) | [Azure-Static-Web-App](./Azure-Static-Web-App) | [Azure-Function-App](./Azure-Function-App) | [Azure-DB-for-PostgreSQL(Flexible-Server)](./Azure-DB-for-PostgreSQL%28Flexible-Server%29) | [Azure AI Document Intelligence (Cognitive Services)](/Azure%20AI%20Document%20Intelligence%20%28Cognitive%20Services%29)
 * **Identity & Access (RBAC):**
-  * [RBAC](https://github.com) | [ADuser-RBAC](https://github.com)
+  * [RBAC](./RBAC) | [ADuser-RBAC](./ADuser-RBAC)
 * **Architecture, Modules & State Management:**
-  * [modules](https://github.com) | [SA-with-module](https://github.com) | [WorkSpace](https://github.com) | [Manage Environements with Folders](https://github.com) | [Remote State (backend azurerm) Configuration & Setup](https://github.com)
+  * [modules](./modules) | [SA-with-module](/SA-with-module) | [WorkSpace](./WorkSpace) | [Manage Environements with Folders](./Manage%20Environements%20with%20Folders) | [Remote State (backend azurerm) Configuration & Setup](./Remote%20State%20%28backend%20azurerm%29%20Configuration%20%26%20Setup)
 * **Companion Guides:**
-  * [Managing-Multiple-Environments.md](https://github.com) | [Terraform Remote State.md](https://github.com)
+  * [Managing-Multiple-Environments.md](./Managing-Multiple-Environments.md) | [Terraform Remote State.md](https://github.com)
 
 ---
 
