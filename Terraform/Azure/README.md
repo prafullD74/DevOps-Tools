@@ -95,24 +95,34 @@ resource "azurerm_role_assignment" "reader" {
 ### Useful Entra ID & RBAC Azure CLI Commands
 
 1. **Check which Entra ID directory roles you have:**
-   ```powershell
-   az rest --method get --url "https://microsoft.com" --query "value[].displayName" -o tsv
-   ```
-2. **Create a user from CLI & assign Subscription RBAC role:**
-   ```powershell
-   az ad user create --display-name "Test User 1" --user-principal-name "testuser1@://onmicrosoft.com" --password "ChangeMe#2026!x" --force-change-password-next-sign-in true
 
+   ```powershell
+   az rest --method get --url "https://graph.microsoft.com/v1.0/me/memberOf" --query "value[].displayName" -o tsv
+   ```
+2. **Create required user from cli**
+
+   ```powershell
+   az ad user create --display-name "Test User 1" --user-principal-name "testuser1@prafull74live.onmicrosoft.com" --password "ChangeMe#2026!x" --force-change-password-next-sign-in true
+   ```
+
+   ```powershell
    az role assignment create --assignee "2f1d7580-d55a-4fa1-ae83-36acc5e88fe6" --role "User Access Administrator" --scope "/subscriptions/f3075d49-4d09-4aee-89fc-e0947e22bc03"
    ```
-3. **Delete a test user:**
+
+3. **Delete it again**
+
    ```powershell
-   az ad user delete --id testuser1@://onmicrosoft.com
+   az ad user delete --id testuser1@prafull74live.onmicrosoft.com
    ```
-4. **Get Object ID for a Specific User ([az ad user](https://microsoft.com)):**
+
+4. **Get Object ID for a Specific User** [az ad user](https://learn.microsoft.com/en-us/cli/azure/ad/user?view=azure-cli-latest)
+
    ```powershell
    az ad user show --id "user@contoso.com" --query "id" --output tsv
    ```
-5. **Get Object ID for the Currently Logged-in User:**
+
+5. **Get Object ID for the Currently Logged-in User**
+
    ```powershell
    az ad signed-in-user show --query "id" --output tsv
    ```
