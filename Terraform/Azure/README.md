@@ -291,3 +291,37 @@ An Azure Web App requires two resources: an App Service Plan (which controls bil
    3. Keyless Storage Connection (Security Best Practice):
       - In production interviews, mention replacing `storage_account_access_key` with `storage_uses_managed_identity = true` paired with a System-Assigned Managed Identity and the Storage Blob Data Owner RBAC role so no storage keys are stored in app settings.
 
+## 9. Azure Database for PostgreSQL (Flexible Server)
+
+1. [azurerm_postgresql_flexible_server](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/postgresql_flexible_server)
+2. Compute SKU: Use `sku_name = "B_Standard_B1ms"` (Burstable, 1 vCPU, 2 GB RAM — ~₹1.50/hour). Avoid `GP_` (General Purpose) or `MO_` (Memory Optimized), which can cost ₹15–₹50+/hour.
+3. Storage: Set `storage_mb = 32768` (32 GB, the minimum allowed).
+4. Backup: Keep `backup_retention_days = 7` (minimum) and `geo_redundant_backup_enabled = false`.
+5. High Availability: Omit the `high_availability` block completely (enabling HA doubles the cost).
+6. Check Available PostgreSQL SKUs in Your Region via Azure CLI
+
+   ```powershell
+   az postgres flexible-server list-skus --location centralindia -o table | findstr /i "Burstable"
+   ```
+
+   1. Tiers available: 
+
+      ```powershell
+      az postgres flexible-server list-skus --location centralindia --query "[0].supportedServerEditions[].name" -o tsv
+      ```
+
+   2. All SKUs:
+
+      ```powershell
+      az postgres flexible-server list-skus --location centralindia --query "[0].supportedServerEditions[].supportedServerSkus[].{Name:name, vCores:vCores, IOPS:supportedIops, MemPerVcoreMB:supportedMemoryPerVcoreMb}" -o table
+      ```
+
+   3. Burstable only:
+
+      ```powershell
+      az postgres flexible-server list-skus --location centralindia --query "[0].supportedServerEditions[?name=='Burstable'].supportedServerSkus[][].{Name:name, vCores:vCores, IOPS:supportedIops}" -o table
+      ```
+
+7. Interview Note
+   1. **Question**: "When you deploy PostgreSQL Flexible Server with VNet integration, why is a Private DNS Zone mandatory?"
+      - **Answer**: Because Azure assigns the database a private IP inside your delegated subnet, and the Private DNS Zone resolves the server's FQDN (`<servername>.postgres.database.azure.com`) to that private IP so your Web App or VM inside the VNet can connect without traffic ever leaving the Azure backbone.
