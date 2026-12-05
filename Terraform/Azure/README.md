@@ -1,7 +1,11 @@
 # [Azure](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs)
-1. [azurerm_resource_group](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/resource_group)
-2. 
 
+## Terrafrom
+
+- The `azurerm` provider's source is defined as `hashicorp/azurerm`, which is shorthand for `registry.terraform.io/hashicorp/azurerm`.
+- The `version` attribute is optional, but recommended to lock the provider version; Without it, Terraform will always use the latest version of the provider, which may introduce breaking changes.
+- [Remote stage storage](https://developer.hashicorp.com/terraform/tutorials/cloud/cloud-migrate)
+ 
 ### Advantages
 1. Using Terraform has several advantages over manually managing your infrastructure:
    - Terraform can manage infrastructure on multiple cloud platforms.
@@ -42,11 +46,7 @@ $env:ARM_CLIENT_SECRET="<service_principal_password>"
   ```powershell
   New-Item -Path "c:\" -Name "Create-azure-resources" -ItemType "directory"
   ```
-### Terraform
-- The `azurerm` provider's source is defined as `hashicorp/azurerm`, which is shorthand for `registry.terraform.io/hashicorp/azurerm`.
-- The `version` attribute is optional, but recommended to lock the provider version; Without it, Terraform will always use the latest version of the provider, which may introduce breaking changes.
-- [Remote stage storage](https://developer.hashicorp.com/terraform/tutorials/cloud/cloud-migrate)
-- 
+
 ---
 # Terraform on Azure: Configuration Notes & Interview Guide
 
