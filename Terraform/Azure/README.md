@@ -156,9 +156,9 @@ resource "azurerm_role_assignment" "reader" {
 
 1. **Terraform Docs:** [azurerm_storage_account](https://terraform.io) | [Configure Azure Files using Terraform](https://microsoft.com)
 2. **Key Details:**
-  1. Storage Account names must be **3 to 24 characters**, globally unique across Azure, and contain **only lowercase letters and numbers** (no hyphens).
-  2. **SKU Replication Rule:** In Azure, **Premium** Storage Accounts (`StorageV2`) only support **`LRS` or `ZRS`**—Azure does not allow `GRS` with the `Premium` tier. For `prod`, either pair `Standard` with `GRS` or `Premium` with `LRS`.
-  3. **Static Website Hosting:** Enabling `azurerm_storage_account_static_website` automatically creates the special **`$web`** container behind the scenes.
+   1. Storage Account names must be **3 to 24 characters**, globally unique across Azure, and contain **only lowercase letters and numbers** (no hyphens).
+   2. **SKU Replication Rule:** In Azure, **Premium** Storage Accounts (`StorageV2`) only support **`LRS` or `ZRS`**—Azure does not allow `GRS` with the `Premium` tier. For `prod`, either pair `Standard` with `GRS` or `Premium` with `LRS`.
+   3. **Static Website Hosting:** Enabling `azurerm_storage_account_static_website` automatically creates the special **`$web`** container behind the scenes.
 3. [Configure Azure Files using Terraform](https://learn.microsoft.com/en-us/azure/developer/terraform/create-avd-azure-files-storage)
 4. In Azure, Premium Storage Accounts (StorageV2) only support `LRS` or `ZRS` — Azure does not allow `GRS` with `Premium tier`, so terraform apply (or Azure validation) in prod would reject `Premium + GRS`. For `prod`, either keep `prod = "Standard"` with `GRS`, or keep `prod = "Premium"` with `LRS`.
 
