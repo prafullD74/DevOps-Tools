@@ -69,7 +69,7 @@ All hands-on Terraform configurations, modules, and labs created during this lea
 * **Architecture, Modules & State Management:**
   * [modules](./modules) | [SA-with-module](/SA-with-module) | [WorkSpace](./WorkSpace) | [Manage Environements with Folders](./Manage%20Environements%20with%20Folders) | [Remote State (backend azurerm) Configuration & Setup](./Remote%20State%20%28backend%20azurerm%29%20Configuration%20%26%20Setup)
 * **Companion Guides:**
-  * [Managing-Multiple-Environments.md](./Managing-Multiple-Environments.md) | [Terraform Remote State.md](https://github.com)
+  * [Managing-Multiple-Environments.md](./Managing-Multiple-Environments.md) | [Terraform Remote State.md](./Terraform%20Remote%20State.md)
 
 ---
 
