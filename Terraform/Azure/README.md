@@ -178,43 +178,49 @@ resource "azurerm_role_assignment" "reader" {
      # Check available VM SKUs and zone restrictions
      az vm list-skus -l centralindia --zone --size Standard_B -o table
      ```
+## 5. Key Vault [azurerm_key_vault](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault)
 
----
+This configuration sets up the Azure provider's Key Vault deletion behavior (so destroyed vaults are permanently wiped rather than left in a recoverable state) and fetches your current Azure login details (tenant_id and object_id) needed to grant yourself permissions on that Key Vault.
 
-## 5. Key Vault ([azurerm_key_vault](https://terraform.io))
+Here is the line-by-line breakdown of what each block does:
 
-This configuration sets up the Azure provider's Key Vault deletion behavior (so destroyed vaults are permanently wiped rather than left in a recoverable state) and fetches your current Azure login details (`tenant_id` and `object_id`) needed to grant yourself permissions on that Key Vault.
+1. The provider "azurerm" & key_vault Features Block
 
-### 1. The `provider "azurerm"` & `key_vault` Features Block
-
-```hcl
-provider "azurerm" {
-  features {
-    key_vault {
-      purge_soft_delete_on_destroy    = true
-      recover_soft_deleted_key_vaults = true
+    ```hcl
+    provider "azurerm" {
+    features {
+        key_vault {
+        purge_soft_delete_on_destroy    = true
+        recover_soft_deleted_key_vaults = true
+        }
     }
-  }
-}
+    }
+    ```
 
-By default, Azure Key Vault has a safety mechanism called Soft Delete: when you delete a Key Vault, Azure hides it in a "recycle bin" for 7–90 days instead of deleting it immediately. During that time, you cannot create a new Key Vault with the same name. [1]
-1. purge_soft_delete_on_destroy = true
-	• What it means: When you run terraform destroy, Terraform permanently deletes (purges) the Key Vault instead of leaving it in Azure's soft-delete recycle bin.
-	• Why it matters for learning: Without this set to true, destroying and re-running terraform apply with the same Key Vault name throws an error stating the name is already taken by a soft-deleted vault. [1]
-2. recover_soft_deleted_key_vaults = true
-	• What it means: If a Key Vault with that exact name is already sitting in your soft-delete recycle bin, Terraform automatically restores and reuses it during terraform apply instead of failing. [1]
+    - By default, Azure Key Vault has a safety mechanism called Soft Delete: when you delete a Key Vault, Azure hides it in a "recycle bin" for 7–90 days instead of deleting it immediately. During that time, you cannot create a new Key Vault with the same name.
+      1. purge_soft_delete_on_destroy = true
+         - What it means: When you run terraform destroy, Terraform will permanently delete (purge) the Key Vault instead of leaving it in Azure's soft-delete recycle bin.
+         - Why it matters for learning: Without this set to true, if you destroy and re-run terraform apply with the same Key Vault name, Azure will throw an error saying the name is already taken by a soft-deleted vault.
+      2. recover_soft_deleted_key_vaults = true
+         - What it means: If a Key Vault with that exact name is already sitting in your soft-delete recycle bin, Terraform will automatically restore and reuse it during terraform apply instead of failing.
 
 2. The data "azurerm_client_config" Block
 
-hcl data "azurerm_client_config" "current" {} 
-• What it means: A data block reads existing information from Azure without creating resources. Specifically, this reads the details of the identity Terraform is authenticated with. [1]
-• Values Exposed:
-	1. data.azurerm_client_config.current.tenant_id — Your Microsoft Entra ID (Azure AD) Tenant ID.
-	2. data.azurerm_client_config.current.object_id — Your specific User or Service Principal Object ID.
-	3. data.azurerm_client_config.current.subscription_id — Your active Azure Subscription ID. [1]
-• Why it is paired with Key Vault: An Azure Key Vault requires a tenant_id upon creation and requires your object_id in its access_policy (or RBAC role assignment) so you have permission to add or read secrets inside the vault. [1]
+    ```hcl
+    data "azurerm_client_config" "current" {}
+    ```
 
-6. Azure Web App (App Service)
+    - What it means: A data block doesn't create anything—it reads existing information from Azure. Specifically, this reads the details of the account you are currently logged in with (az login).
+    - What values it gives you: Once declared, you can reference three properties anywhere in your .tf file:
+        1. `data.azurerm_client_config.current.tenant_id` — Your Microsoft Entra ID (Azure AD) Tenant ID.
+        2. `data.azurerm_client_config.current.object_id` — Your specific user (or Service Principal) Object ID.
+        3. `data.azurerm_client_config.current.subscription_id` — Your active Azure Subscription ID.
+    - Why it is always paired with Key Vault: An Azure Key Vault requires a tenant_id to be created, and it requires your object_id in its access_policy (or RBAC role) so that you actually have permission to add or read secrets inside the vault you just created.
+
+
+
+
+## 6. Azure Web App (App Service)
 
 An Azure Web App requires two resources: an App Service Plan (which controls compute and billing) and the Web App itself. [1]
 • Terraform Docs: azurerm_service_plan | azurerm_linux_web_app | azurerm_windows_web_app [1]
