@@ -325,3 +325,74 @@ An Azure Web App requires two resources: an App Service Plan (which controls bil
 7. Interview Note
    1. **Question**: "When you deploy PostgreSQL Flexible Server with VNet integration, why is a Private DNS Zone mandatory?"
       - **Answer**: Because Azure assigns the database a private IP inside your delegated subnet, and the Private DNS Zone resolves the server's FQDN (`<servername>.postgres.database.azure.com`) to that private IP so your Web App or VM inside the VNet can connect without traffic ever leaving the Azure backbone.
+
+## 10. Azure AI Document Intelligence (Cognitive Services)
+
+> In Terraform, Document Intelligence is provisioned using the generic Cognitive Account resource with `kind = "FormRecognizer"`.
+
+1. [azurerm_cognitive_account](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/cognitive_account)
+2. Set `kind = "FormRecognizer"`
+3. Set `sku_name = "F0"` (Free tier — includes 500 free pages/month at **₹0**). If `F0` is already used or unavailable in that region, `"S0"` is pay-per-page (**₹0** if you don't send documents to analyze).
+4. `custom_subdomain_name` wasn't set in Terraform, Azure gave your resource a shared regional endpoint (`https://centralindia.api.cognitive.microsoft.com/`) and shows a "Generate Custom Domain Name" button at the top.
+5. Interview Scenario
+   1. **Question**: "How do you secure an Azure AI Document Intelligence endpoint so your Web App or Function App can call it without hardcoding API keys?"
+      - **Answer**: Set custom_subdomain_name on azurerm_cognitive_account (required for Entra ID authentication), disable local key auth if desired (local_auth_enabled = false), and assign the Cognitive Services User RBAC role to your app's Managed Identity.
+   2. **Question**: "When is custom_subdomain_name mandatory on an Azure Cognitive Services / AI resource?"
+      - **Answer**: You must configure `custom_subdomain_name` (which changes the endpoint to https://<subdomain>://) whenever you want to use Microsoft Entra ID (Managed Identity / RBAC) authentication or Private Endpoints—regional endpoints only support API keys.
+
+## 11. [Modules](https://developer.hashicorp.com/terraform/language/modules)
+
+> A module is a collection of resources that Terraform manages together. Modularizing and sharing configurations helps you standardize how you provision infrastructure and lets you quickly and predictably provision the resources you need.
+
+1. Every Terraform workspace includes configuration files in its root directory. Terraform refers to this configuration as the root module.
+2. Modules you configure using module blocks are called child modules.
+3. **Interview Tip**:Why keep the Resource Group in the root module rather than inside the Storage Account module? Because in real projects, multiple modules (Storage, VNet, Web App, Key Vault) all share the same Resource Group rather than each module creating its own separate Resource Group.
+
+## 12. Multi-Environment Folder/ Workspace Structures
+
+> Multi-Environment Setup using your existing SA-with-module and modules/storage_account setup.
+
+1. Key Interview Comparison: Workspaces vs. Separate Folders/State
+   1. "How do you manage multiple environments (Dev, QA, Prod) in Terraform—Workspaces or separate directories—and why?" (Expect this exact question in almost every Terraform interview:)
+      1. Use CLI Workspaces when:
+         - All environments share the exact same infrastructure design, the same Azure subscription/credentials, and the same remote state backend.
+         - You want lightweight, temporary environments (like feature-branch testing).
+      2. Use Separate Folders (environments/dev, environments/prod) when:
+         - prod and dev live in different Azure subscriptions (blast-radius isolation—the #1 enterprise best practice).
+         - prod needs extra resources that dev doesn't (e.g., Private Endpoints, Geo-Replication, WAF, or custom RBAC locks).
+         - You want different teams/pipelines to have separate approval gates for prod state vs. dev state.
+   2. Interview Upgrade (locals map): Define a locals block with a map of environment settings (e.g., dev = "LRS", prod = "GRS"), and use lookup(local.replication_map, terraform.workspace, "LRS") to pass the replication type into your module!
+   3. Variable Precedence Order: In Terraform interviews, you will often be asked: "If a variable is defined in multiple places, which value wins?"
+      - From lowest to highest priority:
+        1. default inside variables.tf (lowest)
+        2. terraform.tfvars (loaded automatically by Terraform)
+        3. *.auto.tfvars (loaded automatically in alphabetical order)
+        4. -var-file="prod.tfvars" on the command line
+        5. -var="sa_name=..." on the command line (highest)
+   4. Interview Focus: When do interviewers say not to use Terraform Workspaces? (When dev and prod require different Azure subscriptions/credentials, different backend storage accounts, or noticeably different architectures—separate folders or separate backend config files are safer).
+
+## 13. Remote State Management
+
+1. Interview Best Practice 
+   1. (blob_properties): In production interviews, interviewers always ask "How do you protect your remote state file from accidental corruption or deletion?"
+      - On azurerm_storage_account, you can add a blob_properties block with versioning_enabled = true (which lets you roll back terraform.tfstate if a bad apply corrupts it).
+   2. Why `key` Is So Important for Multi-Environment & Team Setups
+      1. Separating Environments Inside One Container:
+         - You can store state files for multiple environments or projects inside the exact same tfstate container just by giving each one a unique key (and you can even use folder-like prefixes with /!):
+           - Dev Storage: key = `"dev/storage.terraform.tfstate"`
+           - Prod Storage: key = `"prod/storage.terraform.tfstate"`
+           - Prod Networking: key = `"prod/vnet.terraform.tfstate"`
+         - Azure Blob Storage displays `/` as virtual folders inside the `tfstate` container, keeping every environment's state cleanly isolated.
+      2. Partial Backend Configuration (`-backend-config`) — Classic Interview Question:
+         - Question: "If dev and prod share the same code folder, how do you change key dynamically since variables (var.*) are not allowed inside the backend block?"
+           - Answer: Omit key from provider.tf and pass it at initialization time via CLI flags or separate backend config files:
+             - `terraform init -backend-config="key=dev.terraform.tfstate"`
+             - `terraform init -reconfigure -backend-config="key=prod.terraform.tfstate"`
+      3. How State Locking Works on That Exact Blob:
+         - Try running `terraform apply -var-file="dev.tfvars" -auto-approve` now, and while it is running (or by clicking the ... menu on dev.terraform.tfstate in your screenshot -> Acquire lease), observe how Azure puts a Lease lock on dev.terraform.tfstate. If someone else runs terraform plan while that lease is active, Azure blocks them until the lease is released (or unlocked via `terraform force-unlock <LOCK_ID>`).
+2. How `key = "dev.terraform.tfstate"` Works
+   - In the `backend "azurerm"` block, key is simply the exact file path and filename that Terraform creates inside your Azure Blob Storage container (`tfstate`) to store that environment's state file.
+   - What happened when you ran terraform init:
+     1. Terraform connected to your `tfstate963prafull` Storage Account and looked inside the tfstate container for a blob named `dev.terraform.tfstate`.
+     2. Since it didn't exist yet, Terraform created an empty 181-byte placeholder JSON file (`dev.terraform.tfstate`) right inside that container.
+     3. Notice there is no `terraform.tfstate` file on your local F: drive anymore—every time you run terraform plan, apply, or destroy, Terraform reads from and writes directly to that `dev.terraform.tfstate` blob in Azure.
