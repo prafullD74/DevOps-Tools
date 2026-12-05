@@ -273,3 +273,21 @@ An Azure Web App requires two resources: an App Service Plan (which controls bil
    3. The api_key Attribute:
       - Notice in your plan output that api_key was marked (sensitive value). That deployment token is what GitHub Actions uses (AZURE_STATIC_WEB_APPS_API_TOKEN) to push built frontend code into this Static Web App.
 
+## 8. Azure Function App
+
+> A Function App requires a Storage Account, a Service Plan and the Function App resource.
+
+1. [azurerm_linux_function_app](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/linux_function_app)
+2. [azurerm_windows_function_app](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/windows_function_app)
+3. [Quickstart: Create and deploy Azure Functions resources from Terraform](https://learn.microsoft.com/en-us/azure/azure-functions/functions-create-first-function-terraform?tabs=core-tools&pivots=programming-language-python)
+4. [Azure Functions hosting options](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale)
+5. [Premium plan Available instance SKUs](https://learn.microsoft.com/en-us/azure/azure-functions/functions-premium-plan?tabs=portal#available-instance-skus)
+6. Interview Takeaways from Function App Lab
+   1. Why does an Azure Function App require a Storage Account (funcappsa09876)?
+      - **Interview Answer**: Azure Functions uses Azure Storage internally to manage triggers (like Timer trigger locks so two instances don't run the same scheduled job twice), store function code/keys, and log execution state. (Note: On Y1 Consumption plans, Azure Files on that storage account is also used to mount the function's file system.)
+   2. Consumption (Y1) vs. Elastic Premium (EP1) vs. Dedicated (B1/P1v3):
+      - **Y1 (Consumption)**: Scales to zero (₹0 when idle), max execution timeout of 5–10 minutes, suffers from cold starts, and cannot connect to a private VNet.
+      - **EP1 (Elastic Premium)**: Pre-warmed instances (eliminates cold starts), supports VNet Integration, and allows longer execution timeouts, billed continuously per second.
+   3. Keyless Storage Connection (Security Best Practice):
+      - In production interviews, mention replacing `storage_account_access_key` with `storage_uses_managed_identity = true` paired with a System-Assigned Managed Identity and the Storage Blob Data Owner RBAC role so no storage keys are stored in app settings.
+
