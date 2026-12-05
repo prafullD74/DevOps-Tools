@@ -59,7 +59,7 @@ All hands-on Terraform configurations, modules, and labs created during this lea
 ## Quick Index of Labs & Folders in Repository
 
 * **Core Resources:**
-  * [ResourceGroup](https://github.com) | [VNet](https://github.com) | [Linuxcompute](https://github.com) | [Windowscompute](https://github.com) | [KeyVault](https://github.com)
+  * [ResourceGroup](./ResourceGroup) | [VNet](https://github.com) | [Linuxcompute](https://github.com) | [Windowscompute](https://github.com) | [KeyVault](https://github.com)
 * **Storage Account Labs:**
   * [StorageAccount](https://github.com) | [SA-with-Container](https://github.com) | [SA-with-BFQT](https://github.com) | [SA-Static-Website](https://github.com)
 * **PaaS & AI Services:**
