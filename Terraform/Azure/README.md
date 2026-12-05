@@ -94,6 +94,8 @@ resource "azurerm_role_assignment" "reader" {
 
 ### Useful Entra ID & RBAC Azure CLI Commands
 
+> Assigns a given Principal (User or Group) to a given Role. [azurerm_role_assignment](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_assignment) 
+
 1. **Check which Entra ID directory roles you have:**
 
    ```powershell
