@@ -24,8 +24,8 @@ defaults:
     working-directory: Terraform/Azure/GitHub-Actions-Demo
 
 jobs:
-  terraform:
-    name: Terraform Plan & Apply
+  terraform1:
+    name: Terraform Plan
     runs-on: ubuntu-latest
 
     steps:
@@ -54,6 +54,30 @@ jobs:
       - name: Terraform Plan
         run: terraform plan -no-color
 
+  terraform2:
+    name: Terraform Apply
+    runs-on: ubuntu-latest
+    needs: terraform1
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Azure Login via OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init
+        run: terraform init
+      
       - name: Terraform Apply
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: terraform apply -auto-approve
