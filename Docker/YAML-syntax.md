@@ -54,7 +54,7 @@
 
 ## 4. Production project
 
-1. Repo: [](./Entrypoint-Cmd-Test/)
+1. Repo: [Docker-Prod-Deploy](./Docker-Prod-Deploy/)
 2. Create a new folder with useful name and copy 5 files from the above repo.
    - `package.json` — Standard Express app dependency file
    - `index.js` — Update your Express route so it reads the environment variables passed from your `.env` file (`process.env.APP_MESSAGE` and `process.env.DB_HOST`) and prints them on the webpage (`http://localhost:8082`), proving your `.env` config injected cleanly into the running container!
