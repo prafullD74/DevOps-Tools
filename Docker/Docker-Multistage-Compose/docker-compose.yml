@@ -1,0 +1,17 @@
+services:
+ web:
+  build: . # Docker Compose to build your local Dockerfile automatically!
+  ports:
+   - "8081:8081"
+  environment: 
+    - REDIS_HOST=redis # demonstrates how containers receive config via environment variables
+  depends_on:
+    - redis # so Redis starts before your web container
+ redis:
+  image: redis:7-alpine
+  volumes:
+    - redis_data:/data # Attach a persistent named volume
+
+# Docker manages the persistent volume.
+volumes:
+  redis_data:
