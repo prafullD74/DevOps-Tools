@@ -12,7 +12,7 @@
 3. How Multi-Stage Builds Work:
    1. Stage 1 (`builder`): Start with a full SDK image (e.g., `FROM node:20-alpine` AS builder), copy your source code, and compile/build your static assets into a `/dist` or `/build` folder.
    2. Stage 2 (Final Runtime): Start a brand-new, ultra-lightweight stage in the same Dockerfile (e.g., `FROM nginx:1.27-alpine`), and use `COPY --from=builder /app/dist /usr/share/nginx/html` to copy only the compiled output—leaving all compilers, source files, and build tools behind!
-4. Repo [Docker-Multistage-Compose]()
+4. Repo [Docker-Multistage-Compose](./Docker-Multistage-Compose/)
    - JavaScript code is usually written in .js files.
    - Create an `index.js` file with a simple HTTP server that will serve the Hello World app
    - `package.json` and `index.js` from your webpage
