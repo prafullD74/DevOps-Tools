@@ -52,7 +52,7 @@
    - Rapid application development: Compose caches the configuration used to create a container. When you restart a service that has not changed, Compose reuses the existing containers. Reusing containers means that you can make changes to your environment quickly.
    - Define all containers in a single `docker-compose.yml` file under a top-level `services:` block (for example, web using your `multistage-app:v1` image and `cache` using `redis:7-alpine`).
    - Docker Compose automatically creates a private bridge network for the project so `web` can talk to `cache` simply by using its service name (`redis://cache:6379`) via Docker's built-in DNS!
-4. Create [`docker-compose.yml`]()
+4. Create [`docker-compose.yml`](./Docker-Multistage-Compose/docker-compose.yml)
    1. A [service](https://docs.docker.com/reference/compose-file/services/) is an abstract definition of a computing resource within an application which can be scaled or replaced independently from other components. Services are backed by a set of containers, run by the platform according to replication requirements and placement constraints. As services are backed by containers, they are defined by a Docker image and set of runtime arguments. All containers within a service are identically created with these arguments.
    2. In YAML, `environment:` expects either a map (`REDIS_HOST: redis` with a colon and space) or a list (`- REDIS_HOST=redis` with a leading hyphen -).
    3. [Volumes](https://docs.docker.com/reference/compose-file/volumes/) are persistent data stores implemented by the container engine. The top-level `volumes` declaration lets you configure named volumes that can be reused across multiple services.
