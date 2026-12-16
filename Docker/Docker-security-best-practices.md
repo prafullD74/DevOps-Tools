@@ -7,6 +7,7 @@
 2. Least privileged user
    - Create a dedicated user and a dedicated group in the Docker image for the application
    - use the `USER` directive in the Dockerfile to ensure the container runs the application with the least privileged access possible.
+   - The [USER](https://docs.docker.com/reference/dockerfile/#user) instruction sets the user name (or UID) and optionally the user group (or GID) to use as the default user and group for the remainder of the current stage. The specified user is used for RUN instructions and at runtime runs the relevant ENTRYPOINT and CMD commands.
 3. Sign and verify images to mitigate MITM attacks
    - [Docker Content Trust (DCT)](https://docs.docker.com/engine/security/trust/#about-docker-content-trust-dct) provides the ability to use digital signatures for data sent to and received from remote Docker registries. These signatures allow client-side or runtime verification of the integrity and publisher of specific image tags. **Through DCT, image publishers can sign their images and image consumers can ensure that the images they pull are signed**.
      - Signing your container image with DCT is simple: just set the environment variable `DOCKER_CONTENT_TRUST=1`, and when you push your image to DockerHub or any other Notary-enabled image registry, Docker will take care of applying the signature and storing it with the image tag
