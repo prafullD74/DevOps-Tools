@@ -35,11 +35,11 @@ jobs:
     #  Sets up Docker BuildKit for fast multi-stage builds.
       -
         name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v6
+        uses: docker/setup-buildx-action@v3
     # Push the image
       - 
         name: Build and push
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@v6 
         with:
           context: ./Docker/Node-ACR-Demo
           push: true
