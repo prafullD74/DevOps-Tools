@@ -1,0 +1,63 @@
+name: python appci
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - Docker/Flask-Webapp-docker/**
+      - .github/workflows/python-acr.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - Docker/Flask-Webapp-docker/**
+      - .github/workflows/python-acr.yml
+
+# Mandatory for Azure OIDC login
+permissions:
+  id-token: write
+  contents: read 
+
+jobs:
+  build-python:   # a job ID key
+    name: pythonapp
+    runs-on: ubuntu-latest
+    steps:
+      - 
+        name: Checkout code
+        uses: actions/checkout@v4
+
+      - 
+        name: PR Build Verification
+        shell: bash
+        run: docker build --target builder ./Docker/Python-Demo
+
+      - 
+        name: Conditional Azure Login — push only!
+        if: github.event_name == 'push' 
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }} 
+      
+      - 
+        name: Conditional ACR Login — push only!
+        if: github.event_name == 'push'
+        shell: bash
+        run: az acr login --name acrprafull963
+      
+      - 
+        name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - 
+        name: Build & Conditional Push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Docker/Flask-Webapp-docker
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            acrprafull963.azurecr.io/python-demo:${{ github.sha }}
+            acrprafull963.azurecr.io/python-demo:latest 
