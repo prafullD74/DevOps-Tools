@@ -77,7 +77,7 @@ docker push acrprafull963.azurecr.io/myapp:v1
 ### Step 4: Deploying your ACR Container to an Azure Linux Web App (F1 Free tier) via Terraform using Managed Identity (`AcrPull`).
 
 1. [Data Source: azurerm_container_registry](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/data-sources/container_registry)
-2. Repo [ACR-image-to-Liunx-web-app](./Terraform/Azure/ACR-image-to-Liunx-web-app)
+2. Repo [ACR-image-to-Liunx-web-app](../Terraform/Azure/ACR-image-to-Liunx-web-app)
 3. [Configure a custom container for Azure App Service](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container?pivots=container-linux)
 4. [container_registry_use_managed_identity = true](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/data-sources/linux_web_app#container_registry_use_managed_identity-1)
    - Put `container_registry_use_managed_identity = true` right next to `always_on = false` inside `site_config { ... }`. Without this setting, Azure App Service tries to pull from ACR anonymously (or looks for `DOCKER_REGISTRY_SERVER_USERNAME` / `PASSWORD` in `app_settings`) instead of using its Managed Identity.
