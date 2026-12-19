@@ -31,7 +31,7 @@ jobs:
       - 
         name: PR Build Verification
         shell: bash
-        run: docker build --target builder ./Docker/Python-Demo
+        run: docker build --target builder ./Docker/Flask-Webapp-docker
 
       - 
         name: Conditional Azure Login — push only!
