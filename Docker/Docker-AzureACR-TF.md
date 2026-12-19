@@ -77,11 +77,12 @@ docker push acrprafull963.azurecr.io/myapp:v1
 ### Step 4: Deploying your ACR Container to an Azure Linux Web App (F1 Free tier) via Terraform using Managed Identity (`AcrPull`).
 
 1. [Data Source: azurerm_container_registry](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/data-sources/container_registry)
-2. [Configure a custom container for Azure App Service](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container?pivots=container-linux)
-3. [container_registry_use_managed_identity = true](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/data-sources/linux_web_app#container_registry_use_managed_identity-1)
+2. Repo [ACR-image-to-Liunx-web-app](./Terraform/Azure/ACR-image-to-Liunx-web-app)
+3. [Configure a custom container for Azure App Service](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container?pivots=container-linux)
+4. [container_registry_use_managed_identity = true](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/data-sources/linux_web_app#container_registry_use_managed_identity-1)
    - Put `container_registry_use_managed_identity = true` right next to `always_on = false` inside `site_config { ... }`. Without this setting, Azure App Service tries to pull from ACR anonymously (or looks for `DOCKER_REGISTRY_SERVER_USERNAME` / `PASSWORD` in `app_settings`) instead of using its Managed Identity.
-4. [Use a managed identity to authenticate to an Azure container registry](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-authentication-managed-identity?tabs=azure-cli)
-5. Error: **`ACRTokenRetrievalFailure: Fetching Acr token failed -- response status indicates failure. Status Code: Unauthorized `**
+5. [Use a managed identity to authenticate to an Azure container registry](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-authentication-managed-identity?tabs=azure-cli)
+6. Error: **`ACRTokenRetrievalFailure: Fetching Acr token failed -- response status indicates failure. Status Code: Unauthorized `**
    - Means App Service tried to authenticate with ACR using Managed Identity, and ACR rejected it (either because the role assignment hasn't finished propagating yet, or because `AcrPull` is also required alongside `Container Registry Repository Reader`).
    - (Interview Tip: Expect this exact scenario in interviews! When a Web App or AKS cluster fails its initial image pull with `ACRTokenRetrievalFailure` / `Unauthorized`, it is almost always a **race condition** where the app started before `azurerm_role_assignment` finished propagating—solved in Terraform by adding `depends_on` or a `time_sleep` resource between the role assignment and the container startup.)
    - To solve the circular dependency (since a System-Assigned Managed Identity isn't created until the Web App exists, meaning the role assignment normally has to happen after the Web App), use a User-Assigned Managed Identity (`azurerm_user_assigned_identity`) instead.
@@ -91,8 +92,8 @@ docker push acrprafull963.azurecr.io/myapp:v1
      - Inside `required_providers { ... }`, add `time = { source = "hashicorp/time", version = "~> 0.12.0" }`
      - Add `resource "time_sleep" "wait_for_rbac"` and Set `create_duration = "30s"`  with `Set depends_on = [azurerm_role_assignment.acrpull]` inside `time_sleep` so the timer only starts after Azure confirms the role assignment is created.
      - Point `azurerm_linux_web_app.lnxweb's` `depends_on` to `time_sleep.wait_for_rbac`
-6. **Zero-Secret Container Pulls**: Disabled ACR admin keys (`admin_enabled = false`) and authenticated via a User-Assigned Managed Identity (`container_registry_use_managed_identity = true` + `container_registry_managed_identity_client_id`).
-7. **Eliminated RBAC Race Conditions**: Used `azurerm_role_assignment` (`AcrPull`) + `time_sleep (30s)` + `depends_on` so App Service waited until Entra ID permissions finished propagating before pulling `myapp:v1`.
+7. **Zero-Secret Container Pulls**: Disabled ACR admin keys (`admin_enabled = false`) and authenticated via a User-Assigned Managed Identity (`container_registry_use_managed_identity = true` + `container_registry_managed_identity_client_id`).
+8. **Eliminated RBAC Race Conditions**: Used `azurerm_role_assignment` (`AcrPull`) + `time_sleep (30s)` + `depends_on` so App Service waited until Entra ID permissions finished propagating before pulling `myapp:v1`.
 
 ## 2. [(Azure Container Registry)](https://learn.microsoft.com/en-in/azure/container-registry/container-registry-intro)
 
