@@ -61,7 +61,7 @@
 
 ## Drill 3: End-to-End Continuous Deployment (CD)
 
-### Step 1: Provision the Target Azure Web App via Terraform | [ACR-image-to-Liunx-web-app](./ACR-image-to-Liunx-web-app/) | [AKS-Demo](./AKS-Demo)
+### Step 1: Provision the Target Azure Web App via Terraform | [ACR-image-to-Liunx-web-app](./ACR-image-to-Liunx-web-app/)
 
 1. Repo: [Azure Web App via Terraform](./) | [Docker-AzureACR-TF](./Docker-AzureACR-TF.md) | 
 2. Set `docker_image_name = "python-demo:latest"` (initially) and `docker_registry_url = "https://azurecr.io"`
