@@ -28,6 +28,15 @@
 
 4. **Booleans & Strings**: Wrap port mappings (`"8080:80"`) and versions (`"3.8"`) in quotes so YAML doesn't misread 80:80 as a base-60 time number!
 
+### The Dockerfile consists of the following commands:
+
+- FROM: tells Docker what base image to use as a starting point.
+- RUN: executes commands inside the container.
+- WORKDIR: changes the active directory.
+- USER: changes the active user for the rest of the commands.
+- EXPOSE: tells Docker which ports should be mapped outside the container.
+- CMD: defines the command to run when the container starts.
+
 ## 2. `Dockerfile` vs. `docker-compose.yml`
 
 | File | Phase | What It Does | Real-World Analogy |
