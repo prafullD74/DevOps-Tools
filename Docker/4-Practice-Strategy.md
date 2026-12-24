@@ -24,6 +24,13 @@
     docker run -d -p 5000:5000 --name py-test python-demo:v1
     ```
 
+- Flask is the fastest starting point a working web server is six lines of code. Django is better when you need user authentication, an admin panel, and a database from day one.
+  - Key Notes
+    - A Python web app needs a framework (Flask or Django), a database (SQLite for dev, PostgreSQL for production), and a hosting platform (Render, Railway, or PythonAnywhere)
+    - All secrets (database URL, secret key, API keys) go in environment variables, never in source code.
+  - Planning Your Web App
+    - Before writing code, answer three questions: What does it do? What data does it store? Who uses it?
+    - [Python web development guide](https://openpython.org/articles/python-web-development)
 - Interview Note: Notice host="0.0.0.0" in app.run(...)—by default, Flask binds to 127.0.0.1 inside the container, which blocks external traffic coming from outside the container! Binding to 0.0.0.0 is mandatory for containerized web apps.)
 - **Q:1** Why Use `/opt/venv` in a Multi-Stage Dockerfile?
   - **Ans:** In Node.js, `npm install` puts all libraries into one obvious folder (`./node_modules`). In Python, global `pip install` scatters files across multiple system directories (`/usr/local/lib/python3.12/site-packages`, `/usr/local/bin`, etc.), making them messy to copy into Stage 2. By installing everything into `/opt/venv` in Stage 1:
