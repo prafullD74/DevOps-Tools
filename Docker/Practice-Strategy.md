@@ -90,3 +90,11 @@
 1. Edit one line in `Docker/Flask-Webapp-docker/app.py` on GitHub (for example, change the text to `"<h1>Version 2 — Deployed Automatically via GitHub Actions!</h1>"`) and commit to main.
 2. Watch the Actions tab: Job 1 builds & pushes, and Job 2 automatically updates `pythonwebapp1963`.
 3. Refresh `https://azurewebsites.net` in Chrome to see Version 2 live!
+
+## Interview
+
+- **Q1:** Difference Between `#jobs` vs. `#jobsjob_idname`?
+  - **Ans:** Checkout
+    - `jobs:` (#jobs): The top-level container block that holds all the jobs in your workflow (`jobs:`).
+    - `jobs.<job_id>.name` (#jobsjob_idname): An optional display label inside a specific job (`docker:` is your `job_id`, and `name: build and push` is the friendly text shown in the GitHub Actions UI instead of the raw `docker` ID).
+
