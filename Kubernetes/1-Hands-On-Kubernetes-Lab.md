@@ -56,7 +56,8 @@
 ### Part 3: Rolling Updates & Instant Rollbacks (kubectl rollout)
 
 1. Official Doc: [Updating a Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#updating-a-deployment)
-2. Run these 4 commands to simulate a deployment update, inspect revision history, and roll back cleanly:
+2. Repo : [K8s-Local-Lab](./K8s-Local-Lab)
+3. Run these 4 commands to simulate a deployment update, inspect revision history, and roll back cleanly:
    1. Trigger a rolling update to a newer Nginx tag
       - `kubectl set image deployment/web-deploy web=nginx:1.28-alpine --record`
    2. Watch the zero-downtime rollout complete
