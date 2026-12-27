@@ -1,0 +1,15 @@
+kind: ConfigMap
+apiVersion: v1
+metadata: { name: app-config }
+data:
+  APP_ENV: "production"
+  WELCOME_MSG: "Hello from Kubernetes ConfigMap"
+
+---
+
+kind: Secret
+apiVersion: v1
+metadata: { name: app-secret }
+type: Opaque
+stringData:
+  DB_PASSWORD: "SuperSecretK8sPassword123"
