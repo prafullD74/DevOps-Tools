@@ -93,7 +93,7 @@ terraform state mv "azurerm_storage_account.sa" "module.sa.azurerm_storage_accou
 terraform state rm "module.sa.azurerm_storage_account.sa"
 ```
 
-### 4. Importing Existing Azure Resources into State
+### 4. Importing Existing Azure Resources into State | [Import-block](.//Import-block)
 ```bash
 # Attach a manually created Azure resource to a matching resource block in your .tf file
 terraform import "azurerm_resource_group.rg" "/subscriptions/<sub-id>/resourceGroups/<rg-name>"
