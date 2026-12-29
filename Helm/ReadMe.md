@@ -6,4 +6,4 @@
 
 ## On Local system testing
 
-1. [Helm Charts (packaging and templating Kubernetes manifests)](./helm-chart.md)
+1. [Helm Charts (packaging and templating Kubernetes manifests)](./Helm-chart.md)
