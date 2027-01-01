@@ -17,6 +17,7 @@
 1. Dockle is used to verify that your Dockerfiles follow security best practices. Dockle checks how your image is built: root user, exposed secrets, incorrect permissions, etc.
 2. Dockle is a linting tool developed by Aqua Security that analyzes your Docker images to detect configuration issues and verify compliance with CIS standards (Center for Internet Security).
 3. **What is CIS?** The CIS Docker Benchmark is a set of 100+ globally recognized security rules for securing your Docker containers. Dockle automates their verification.
+4. Dockle is primarily a container image configuration and security best-practice linter. It is not a replacement for CVE vulnerability scanners such as Trivy.
 
 #### Risks of Poor Configuration
 A Docker image can be free of CVE vulnerabilities but still have major security flaws:
@@ -98,18 +99,29 @@ Reference: [Checkpoint Details](https://github.com/goodwithtech/dockle/blob/mast
   - Pull the image `docker pull nginx:latest`
   - Scan the image `docker scout quickview nginx:latest`
   - Get detailed vulnerability information `docker scout cves nginx:latest`
-  - Scan only critical and high vulnerabilities `docker scout cves --only-severity critical,high nginx:latest`
+  - Scan only critical and high vulnerabilities
+    - `docker scout cves --only-severity critical,high nginx:latest`
 - Scan images directly from a registry
   - `docker scout cves registry://nginx:latest`
-  - scan images from Azure Container Registry: `docker scout cves registry://myacr.azurecr.io/myapp:v1`
-  - Useful Docker Scout commands
+  - scan images from Azure Container Registry:
+    - `docker scout cves registry://myacr.azurecr.io/myapp:v1`
+
+### Useful Docker Scout commands
+
+| Command | Purpose |
+|---|---|
+| docker scout quickview IMAGE | Quick vulnerability summary |
+| docker scout cves IMAGE | Detailed CVE report |
+| docker scout recommendations IMAGE | Base image update recommendations |
+| docker scout sbom IMAGE | Software Bill of Materials |
+| docker scout compare IMAGE | Compare image versions |
 
 ## 3. Other Image-Scanning Tools Worth Learning
 
 - Trivy: Excellent for scanning container images, filesystems, IaC, and Kubernetes configurations.
   - `trivy image nginx:latest`
 - Grype: Scans container images and SBOMs for known vulnerabilities.
-  - grype nginx:latest
+  - `grype nginx:latest`
 - [Clair](https://github.com/quay/clair) is an open source project for the static analysis of vulnerabilities in application containers (currently including OCI and docker). [Clair](https://quay.github.io/clair/whatis.html)
 
 DevOps interview preparation: Learn Docker Scout first, then Trivy. Both are useful tools to understand image security in a CI/CD pipeline.
