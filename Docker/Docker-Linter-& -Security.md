@@ -1,0 +1,51 @@
+## Docker Linter & Security Overview
+
+1. [Dockle](https://github.com/goodwithtech/dockle)
+2. [Hadolint](https://hadolint.github.io/hadolint/)
+3. [Docker Scout](https://docs.docker.com/scout/)
+
+---
+
+## 1. [Dockle](https://github.com/goodwithtech/dockle)
+
+- A Docker image is a recipe for running a containerized process.
+- **Dockle** is a Container Image Linter for Security—helping build best-practice Docker images, and easy to start.
+- **Note:** Dockle is primarily a container image configuration and security best-practice linter. It is not a replacement for CVE vulnerability scanners such as Trivy or Docker Scout.
+
+### [Lint Your Dockerfiles with Dockle for Security](https://taverne-tech.com/en/blog/lint-dockerfiles-with-dockle/)
+
+1. Dockle is used to verify that your Dockerfiles follow security best practices. Dockle checks how your image is built: root user, exposed secrets, incorrect permissions, etc.
+2. Dockle is a linting tool developed by Aqua Security that analyzes your Docker images to detect configuration issues and verify compliance with CIS standards (Center for Internet Security).
+3. **What is CIS?** The CIS Docker Benchmark is a set of 100+ globally recognized security rules for securing your Docker containers. Dockle automates their verification.
+
+#### Risks of Poor Configuration
+A Docker image can be free of CVE vulnerabilities but still have major security flaws:
+1. ❌ Running as root: If the container is compromised, the attacker has full privileges
+2. ❌ Secrets in the image: Tokens, passwords visible in layers
+3. ❌ Overly broad permissions: Files with dangerous setuid/setgid
+4. ❌ Missing healthcheck: Impossible to detect a failing container
+5. ❌ `latest` tags: Non-reproducible builds
+
+#### Dockle's Advantages
+1. ✅ Complete CIS verification: Compliance with industry standards
+2. ✅ Easy to use: One command to check everything
+3. ✅ Fast: Analysis in seconds
+4. ✅ Actionable recommendations: Specific advice to fix issues
+5. ✅ CI/CD integration: Compatible with all pipelines
+6. ✅ Open-source: Free and well-maintained
+
+#### Main CIS Checks
+
+| CODE | DESCRIPTION | ❌ Problem | ✅ Solution |
+|---|---|---|---|
+| CIS-DI-0001 | Create a Non-Root User | No USER defined = running as root | `# Create a non-root user`<br>`RUN addgroup -g 1000 nodeapp && adduser -u 1000 -G nodeapp -s /bin/sh -D nodeapp`<br>`WORKDIR /app`<br>`COPY --chown=nodeapp:nodeapp . .`<br>`# Switch to non-root user`<br>`USER nodeapp` |
+| CIS-DI-0005 | Docker Content Trust | Unsigned images | Use SHA256 digests instead of tags |
+| CIS-DI-0006 | Add a HEALTHCHECK | No healthcheck | Add the required Healthcheck |
+| CIS-DI-0008 | Remove setuid/setgid<br>**What is setuid/setgid?**<br>These are special permissions that allow a file to run with the privileges of its owner (often root). If an attacker compromises your container, these files become backdoors to gain root privileges. | Files with dangerous setuid/setgid permissions. | Remove unnecessary setuid/setgid bits |
+| DKL-DI-0006 | Avoid `latest` Tags | `FROM node:latest` # Unfixed version | `FROM node:18.19.0-alpine3.19` # Specific version |
+
+### Hands-On: Running Dockle
+
+- Pull the Dockle image:
+  ```powershell
+  docker pull goodwithtech/dockle:latest
