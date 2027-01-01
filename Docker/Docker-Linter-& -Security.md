@@ -49,3 +49,25 @@ A Docker image can be free of CVE vulnerabilities but still have major security 
 - Pull the Dockle image:
   ```powershell
   docker pull goodwithtech/dockle:latest
+  ```
+- To scan the image on your host machine, you need to mount `docker.sock`:
+  ```powershell
+  docker.sock`. `$ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ...
+  ```
+- Scan the image
+  ```powershell
+  docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:latest nginx:latest
+  ```
+
+
+### Understanding Dockle scan results. Dockle reports different security and best-practice findings: 
+
+| Level | Meaning | 
+|---|---|
+| FATAL | Serious image configuration issue | 
+| WARN | Potential security or best-practice concern |
+| INFO | Informational recommendation |
+| PASS | Check passed | 
+| SKIP | Check not applicable |
+
+Reference: [Checkpoint Details](https://github.com/goodwithtech/dockle/blob/master/CHECKPOINT.md)
