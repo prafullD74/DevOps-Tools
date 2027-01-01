@@ -58,7 +58,12 @@ A Docker image can be free of CVE vulnerabilities but still have major security 
   ```powershell
   docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:latest nginx:latest
   ```
-
+  - Command explanation:
+      - `docker run` Runs Dockle
+      - `--rm` Removes Dockle container after execution
+      - `-v` Mounts Docker socket
+      - `/var/run/docker.sock` Allows Dockle to access Docker engine
+      - `goodwithtech/dockle:latest` Dockle scanner image
 
 ### Understanding Dockle scan results. Dockle reports different security and best-practice findings: 
 
@@ -71,3 +76,40 @@ A Docker image can be free of CVE vulnerabilities but still have major security 
 | SKIP | Check not applicable |
 
 Reference: [Checkpoint Details](https://github.com/goodwithtech/dockle/blob/master/CHECKPOINT.md)
+
+## 2. [Docker Scout](https://docs.docker.com/scout/)
+
+1. Docker Scout analyzes image contents and generates a detailed report of packages and vulnerabilities that it detects.\
+2. Use `docker scout` to scan any Docker image for security vulnerabilities before using it or deploying it to Azure Container Registry (ACR).
+3. Docker Scout can analyze container images and identify:
+   - OS package vulnerabilities.
+   - Application dependency vulnerabilities.
+   - Critical, High, Medium and Low severity CVEs.
+   - Vulnerable packages and available fixes.
+   - Base image security issues.
+
+### Hands-On: Running Docker Scout
+
+- Check Docker Scout installation:
+  ```powershell
+  docker scout version
+  ```
+- Scan a local image:
+  - Pull the image `docker pull nginx:latest`
+  - Scan the image `docker scout quickview nginx:latest`
+  - Get detailed vulnerability information `docker scout cves nginx:latest`
+  - Scan only critical and high vulnerabilities `docker scout cves --only-severity critical,high nginx:latest`
+- Scan images directly from a registry
+  - `docker scout cves registry://nginx:latest`
+  - scan images from Azure Container Registry: `docker scout cves registry://myacr.azurecr.io/myapp:v1`
+  - Useful Docker Scout commands
+
+## 3. Other Image-Scanning Tools Worth Learning
+
+- Trivy: Excellent for scanning container images, filesystems, IaC, and Kubernetes configurations.
+  - `trivy image nginx:latest`
+- Grype: Scans container images and SBOMs for known vulnerabilities.
+  - grype nginx:latest
+- [Clair](https://github.com/quay/clair) is an open source project for the static analysis of vulnerabilities in application containers (currently including OCI and docker). [Clair](https://quay.github.io/clair/whatis.html)
+
+DevOps interview preparation: Learn Docker Scout first, then Trivy. Both are useful tools to understand image security in a CI/CD pipeline.
