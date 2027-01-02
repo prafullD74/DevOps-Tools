@@ -87,12 +87,6 @@ Spin up a temporary busybox/curl pod or exec into one of your pods to test two t
      - `kubectl exec web-0 -- cat /usr/share/nginx/html/index.html`
      - `kubectl exec web-1 -- cat /usr/share/nginx/html/index.html`
 
-### Step 6: Clean Up (And Notice the Safety Net)
-
-Delete the StatefulSet and the Headless Service, then list your PVCs.
-
-- You will see the PVCs (and underlying disks) are still there. You must delete the PVCs manually to free up the storage—a classic L2/L3 Azure cost-management detail to remember when troubleshooting orphaned Azure Managed Disks in AKS.
-
 ## Test Scaling
 
 1. Write Data to `web-2`
@@ -193,6 +187,17 @@ Delete the StatefulSet and the Headless Service, then list your PVCs.
    - Open an interactive shell inside a running pod:
      - `kubectl exec -it web-0 -- sh`
      - Once inside, check your mounted files with `ls -la /usr/share/nginx/html` and exit with `exit`.
+
+## Clean Up (And Notice the Safety Net)
+
+- Delete the StatefulSet and the Headless Service, then list your PVCs.
+  - `kubectl delete -f .\statefulset.yaml`
+  - `kubectl delete -f .\storageclass.yaml`
+  - `kubectl delete -f .\service.yaml`
+- Delete the StatefulSet's PVCs:
+  - `kubectl delete pvc www-web-0 www-web-1 www-web-2`
+    - Delete all PVCs created by your StatefulSet using its label selector: `kubectl delete pvc -l app=nginx`
+  - `kubectl get pvc`
 
 ## What Interviewers Ask About StatefulSets (L2/L3)
 
