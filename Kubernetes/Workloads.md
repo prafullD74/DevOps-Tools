@@ -53,7 +53,7 @@
    - running a cluster storage daemon on every node
    - running a logs collection daemon on every node
    - running a node monitoring daemon on every node
-3. Testing
+3. Testing [daemonset.yaml](https://github.com/prafullD74/DevOps-Tools/blob/main/Kubernetes/K8s-Local-Lab/daemonset.yaml)
    1. Run `daemonset.yaml` file describes a DaemonSet that runs the fluentd-elasticsearch Docker image.
    2. Check whether Kubernetes can parse the file: `kubectl apply --dry-run=client -f .\daemonset.yaml`
    3. Apply the DaemonSet: `kubectl apply -f .\daemonset.yaml`
